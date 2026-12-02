@@ -35,7 +35,7 @@ public:
         if (!values.search(keyStr, valStr)) {
             return -1;
         }
-        // Перемещаем ключ в начало списка (самый свежий)
+        //перемещаем ключ в начало списка
         DeleteByValueDL(orderList, keyStr);
         AddToBeginning(orderList, keyStr);
         return stoi(valStr);

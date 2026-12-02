@@ -82,4 +82,3 @@ void DestroyForwardList(ForwardList& list) {
     }
     list.node = nullptr;
 }
-

@@ -1,4 +1,4 @@
-// Задание 2: АТД Множество (на основе структур из ЛР №1)
+//атд множество
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -35,6 +35,7 @@ public:
     HashSet() {
         createArray(keys, 32);
         buckets = new ForwardList[TABLE_SIZE];
+
         for (int i = 0; i < TABLE_SIZE; i++) {
             buckets[i].node = nullptr;
             strcpy(buckets[i].name, "bucket");
@@ -52,15 +53,13 @@ public:
         destroyArray(keys);
     }
 
-    //проверка наличия элемента за O(1)
     bool setAt(const string& val) const {
         int idx = hashFunc(val);
         return FinddNodeByValue(buckets[idx], val) != nullptr;
     }
 
-    //добавление элемента за O(1)
-    void setAdd(const string& val) {
-        if (setAt(val)) return;
+    bool setAdd(const string& val) {
+        if (setAt(val)) return false;
         int idx = hashFunc(val);
         if (buckets[idx].node == nullptr) {
             CreateFL(buckets[idx], val);
@@ -68,17 +67,19 @@ public:
             AdddToBeginning(buckets[idx], val);
         }
         addToEnd(keys, val);
+        return true;
     }
 
-    //удаление элемента за O(1)
-    void setDel(const string& val) {
+    bool setDel(const string& val) {
         int idx = hashFunc(val);
         if (DdeleteByValue(buckets[idx], val)) {
             int kIdx = findKeyIndex(val);
             if (kIdx != -1) {
                 removeAtIndex(keys, kIdx);
             }
+            return true;
         }
+        return false;
     }
 
     void loadFromFile(const string& path) {
@@ -127,17 +128,23 @@ void executeQuery(HashSet& mySet, const string& query, const string& filePath, b
             cout << "Ошибка: укажите элемент после SETADD" << endl;
             return;
         }
-        mySet.setAdd(val);
-        if (saveImmediately) mySet.saveToFile(filePath);
-        cout << val << endl;
+        if (mySet.setAdd(val)) {
+            if (saveImmediately) mySet.saveToFile(filePath);
+            cout << val << endl;
+        } else {
+            cout << "Элемент уже существует: " << val << endl;
+        }
     } else if (cmd == "SETDEL") {
         if (!(iss >> val)) {
             cout << "Ошибка: укажите элемент после SETDEL" << endl;
             return;
         }
-        mySet.setDel(val);
-        if (saveImmediately) mySet.saveToFile(filePath);
-        cout << "Удалено (если существовало): " << val << endl;
+        if (mySet.setDel(val)) {
+            if (saveImmediately) mySet.saveToFile(filePath);
+            cout << "Удалено: " << val << endl;
+        } else {
+            cout << "Элемент не найден: " << val << endl;
+        }
     } else if (cmd == "SET_AT") {
         if (!(iss >> val)) {
             cout << "Ошибка: укажите элемент после SET_AT" << endl;
@@ -174,13 +181,11 @@ int main(int argc, char* argv[]) {
     HashSet mySet;
     mySet.loadFromFile(filePath);
 
-    // Режим выполнения одного запроса из командной строки (по заданию)
     if (hasQuery) {
         executeQuery(mySet, query, filePath, true);
         return 0;
     }
 
-    // Интерактивный режим (если запущено без --query)
     cout << "АТД Множество запущено. Файл: " << filePath << endl;
     cout << "Команды: SETADD <val>, SETDEL <val>, SET_AT <val>, PRINT, EXIT\n";
     string line;

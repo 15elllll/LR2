@@ -2,7 +2,7 @@
 #define HASH_TABLE_H
 
 #include <string>
-#include "lr1/array.h"
+#include "../lr1/array.h"
 
 using namespace std;
 
@@ -17,6 +17,7 @@ class LinearProbingHashTable {
 private:
     int capacity;
     int size;
+    int collisions;
     DynamicArray keys;
     DynamicArray values;
     SlotState* states;
@@ -30,7 +31,7 @@ private:
     }
 
 public:
-    LinearProbingHashTable(int cap = 10007) : capacity(cap), size(0) {
+    LinearProbingHashTable(int cap = 10007) : capacity(cap), size(0), collisions(0) {
         createArray(keys, capacity);
         createArray(values, capacity);
         states = new SlotState[capacity];
@@ -48,6 +49,10 @@ public:
         destroyArray(keys);
         destroyArray(values);
         delete[] states;
+    }
+
+    int getCollisions() const {
+        return collisions;
     }
 
     bool insert(const string& key, const string& val) {
@@ -72,6 +77,7 @@ public:
                 size++;
                 return true;
             }
+            collisions++;
         }
         return false;
     }
@@ -109,6 +115,7 @@ class DoubleHashingHashTable {
 private:
     int capacity;
     int size;
+    int collisions;
     DynamicArray keys;
     DynamicArray values;
     SlotState* states;
@@ -130,7 +137,7 @@ private:
     }
 
 public:
-    DoubleHashingHashTable(int cap = 10007) : capacity(cap), size(0) {
+    DoubleHashingHashTable(int cap = 10007) : capacity(cap), size(0), collisions(0) {
         createArray(keys, capacity);
         createArray(values, capacity);
         states = new SlotState[capacity];
@@ -148,6 +155,10 @@ public:
         destroyArray(keys);
         destroyArray(values);
         delete[] states;
+    }
+
+    int getCollisions() const {
+        return collisions;
     }
 
     bool insert(const string& key, const string& val) {
@@ -173,6 +184,7 @@ public:
                 size++;
                 return true;
             }
+            collisions++;
         }
         return false;
     }
@@ -208,4 +220,3 @@ public:
 };
 
 #endif
-
